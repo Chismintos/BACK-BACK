@@ -1,29 +1,27 @@
-from flask import Flask
-from flask import render_template
+from flask import Flask, jsonify, render_template
+import sqlite3
+
 app = Flask(__name__)
-from flask import Flask, jsonify
-# Python Dictionary
-data = {
-    "name": "Jack",
-    "age": 99,
-    "city": "My house",
-    "is_student": False,
-    "hobbies": ["cooking", "coding"]
-}
+
+def get_db_connection():
+    conn = sqlite3.connect("panaderias.db")
+    conn.row_factory = sqlite3.Row
+    return conn
 
 @app.route("/")
-def hello_world():
-    return "<marquee><p>Hello, ITE!</p></marquee>"
+def index():
+    return render_template("index.html")
 
-@app.route("/jason")
-def saluda():
-    return data
+@app.route("/api/panaderias")
+def get_panaderias():
+    conn = get_db_connection()
+    rows = conn.execute("""
+        SELECT id, nombre, latitud, longitud
+        FROM panaderias
+    """).fetchall()
+    conn.close()
 
-@app.route("/json")
-def saludajson():
-    return jsonify(data)
+    return jsonify([dict(row) for row in rows])
 
-@app.route("/pagina")
-@app.route("/pagina/<name>")
-def pagina(name=None):
-    return render_template('pagina.html', person=name)
+if __name__ == "__main__":
+    app.run(debug=True)
