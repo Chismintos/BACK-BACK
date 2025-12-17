@@ -1,5 +1,7 @@
 console.log("Map JS cargado");
 
+
+
 // Variables
 let map;
 let markers = [];
